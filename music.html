@@ -1,0 +1,817 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="AnimeVerse Music - Openings & Endings">
+  <link rel="icon" type="image/png" href="favicon.png">
+  <title>Anime Verse | Music</title>
+
+  <script>
+    (function () {
+      const saved = localStorage.getItem('animeverse_state');
+      if (saved) {
+        try {
+          const parsed = JSON.parse(saved);
+          if (parsed.lang) {
+            document.documentElement.setAttribute('lang', parsed.lang);
+            document.documentElement.setAttribute('dir', (parsed.lang === 'fa' || parsed.lang === 'ar') ? 'rtl' : 'ltr');
+          }
+          if (parsed.theme && parsed.theme !== 'default') document.documentElement.setAttribute('data-theme', parsed.theme);
+          if (parsed.accent) {
+            const r = parseInt(parsed.accent.slice(1, 3), 16);
+            const g = parseInt(parsed.accent.slice(3, 5), 16);
+            const b = parseInt(parsed.accent.slice(5, 7), 16);
+            const root = document.documentElement;
+            root.style.setProperty('--accent', parsed.accent);
+            root.style.setProperty('--accent-transparent', `rgba(${r}, ${g}, ${b}, 0.15)`);
+            root.style.setProperty('--glow-color', `rgba(${r}, ${g}, ${b}, 0.2)`);
+          }
+        } catch (e) { }
+      }
+    })();
+  </script>
+
+  <style>
+    :root {
+      --bg-base: #050507; --bg-surface: #0d0d12; --bg-elevated: #1a1a24;
+      --text-primary: #ffffff; --text-secondary: #94a3b8; --text-muted: #64748b;
+      --border-color: #272732; --border-highlight: #3f3f52;
+      --accent: #6366f1; --accent-hover: #818cf8;
+      --accent-transparent: rgba(99, 102, 241, 0.15);
+      --glow-color: rgba(99, 102, 241, 0.2);
+      --radius-sm: 8px; --radius-md: 16px; --radius-lg: 24px; --radius-full: 9999px;
+    }
+    [data-theme="light"] {
+      --bg-base: #f8fafc; --bg-surface: #ffffff; --bg-elevated: #e2e8f0;
+      --text-primary: #0f172a; --text-secondary: #475569; --text-muted: #94a3b8;
+      --border-color: #e2e8f0; --border-highlight: #cbd5e1; --glow-color: rgba(99,102,241,0.08);
+    }
+    [data-theme="midnight"] {
+      --bg-base: #020617; --bg-surface: #0f172a; --bg-elevated: #1e293b;
+      --accent: #38bdf8; --glow-color: rgba(56,189,248,0.2); --accent-transparent: rgba(56,189,248,0.15);
+    }
+    [data-theme="forest"] {
+      --bg-base: #022c22; --bg-surface: #064e3b; --bg-elevated: #065f46;
+      --accent: #10b981; --glow-color: rgba(16,185,129,0.2); --accent-transparent: rgba(16,185,129,0.15);
+    }
+    [data-theme="crimson"] {
+      --bg-base: #1a0505; --bg-surface: #2a0a0a; --bg-elevated: #3a0f0f;
+      --accent: #ef4444; --glow-color: rgba(239,68,68,0.2); --accent-transparent: rgba(239,68,68,0.15);
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg-base); color: var(--text-primary);
+      line-height: 1.6; min-height: 100vh; overflow-x: hidden;
+      -webkit-text-size-adjust: 100%;
+    }
+    a { text-decoration: none; color: inherit; }
+    button, input { font-family: inherit; border: none; background: none; cursor: pointer; outline: none; }
+
+    .bg-container {
+      position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
+      z-index: -1; pointer-events: none;
+      background: radial-gradient(circle at 15% 50%, var(--glow-color) 0%, transparent 50%),
+                  radial-gradient(circle at 85% 30%, var(--glow-color) 0%, transparent 50%);
+    }
+
+    /* هدر */
+    .site-header {
+      position: sticky; top: 0; z-index: 100;
+      background-color: var(--bg-base); border-bottom: 1px solid var(--border-color);
+    }
+    .header-content {
+      max-width: 1280px; margin: 0 auto; padding: 0 24px; height: 72px;
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 16px;
+    }
+    .logo { font-size: 1.5rem; font-weight: 800; letter-spacing: -0.5px; display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+    .logo-icon {
+      width: 32px; height: 32px;
+      border-radius: var(--radius-sm); display: flex; align-items: center; justify-content: center;
+      color: white; font-size: 1.2rem;
+      background-size: 300% 300% !important;
+      animation: logoGradient 2s ease infinite !important;
+      box-shadow: 0 0 20px rgba(99, 102, 241, 0.5);
+    }
+    @keyframes logoGradient {
+      0% { background-image: linear-gradient(135deg, #6366f1, #ec4899, #f59e0b, #10b981); background-position: 0% 50%; }
+      25% { background-image: linear-gradient(135deg, #ec4899, #f59e0b, #10b981, #3b82f6); background-position: 100% 50%; }
+      50% { background-image: linear-gradient(135deg, #f59e0b, #10b981, #3b82f6, #6366f1); background-position: 0% 50%; }
+      75% { background-image: linear-gradient(135deg, #10b981, #3b82f6, #6366f1, #ec4899); background-position: 100% 50%; }
+      100% { background-image: linear-gradient(135deg, #6366f1, #ec4899, #f59e0b, #10b981); background-position: 0% 50%; }
+    }
+
+    .logo-text span { color: var(--accent); }
+
+    /* منوی اصلی هدر - مخفی */
+    .nav-menu { display: none; }
+
+    /* دکمه Back to Home + Dropdown */
+    .back-wrapper {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .back-home-btn {
+      display: flex; align-items: center; gap: 8px; padding: 10px 20px;
+      background: var(--bg-surface); border: 1px solid var(--border-color);
+      border-radius: var(--radius-full); color: var(--text-primary);
+      font-size: 0.9rem; font-weight: 500;
+      transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+      white-space: nowrap;
+    }
+    .back-home-btn:hover,
+    .back-wrapper.open .back-home-btn {
+      border-color: var(--accent);
+      background: var(--accent-transparent);
+      color: var(--accent);
+    }
+    .back-home-btn svg { width: 18px; height: 18px; transition: transform 0.2s ease; }
+    .back-home-btn:hover svg,
+    .back-wrapper.open .back-home-btn svg { transform: translateX(-4px); }
+
+    /* منوی کشویی */
+    .dropdown-menu {
+      position: absolute;
+      top: 100%;
+      right: 0;
+      margin-top: 8px;
+      min-width: 220px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+      padding: 8px;
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(-8px);
+      transition: opacity 0.2s ease, visibility 0.2s ease, transform 0.2s ease;
+      z-index: 200;
+    }
+    body[dir="rtl"] .dropdown-menu { right: auto; left: 0; }
+
+    /* باز شدن با هاور */
+    .back-wrapper:hover .dropdown-menu,
+    .dropdown-menu:hover {
+      opacity: 1;
+      visibility: visible;
+      transform: translateY(0);
+    }
+
+    /* باز شدن با کلیک */
+    .back-wrapper.open .dropdown-menu {
+      opacity: 1;
+      visibility: visible;
+      transform: translateY(0);
+    }
+
+    .dropdown-menu a {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 14px;
+      color: var(--text-secondary);
+      font-size: 0.9rem;
+      font-weight: 500;
+      border-radius: var(--radius-sm);
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+    .dropdown-menu a:hover {
+      background: var(--accent-transparent);
+      color: var(--accent);
+    }
+    .dropdown-menu a.active {
+      background: var(--accent-transparent);
+      color: var(--accent);
+    }
+    .dropdown-menu a::before {
+      content: '';
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--text-muted);
+      flex-shrink: 0;
+    }
+    .dropdown-menu a.active::before,
+    .dropdown-menu a:hover::before {
+      background: var(--accent);
+    }
+
+    /* دکمه همبرگری - موبایل */
+    .hamburger-btn {
+      display: none;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      gap: 5px;
+      width: 44px;
+      height: 44px;
+      flex-shrink: 0;
+      border-radius: var(--radius-sm);
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      transition: border-color 0.2s ease, background-color 0.2s ease;
+    }
+    .hamburger-btn:hover {
+      border-color: var(--accent);
+      background: var(--accent-transparent);
+    }
+    .hamburger-btn span {
+      display: block;
+      width: 20px;
+      height: 2px;
+      background: var(--text-primary);
+      border-radius: 2px;
+      transition: all 0.3s ease;
+    }
+    .hamburger-btn.active span:nth-child(1) {
+      transform: translateY(7px) rotate(45deg);
+    }
+    .hamburger-btn.active span:nth-child(2) {
+      opacity: 0;
+    }
+    .hamburger-btn.active span:nth-child(3) {
+      transform: translateY(-7px) rotate(-45deg);
+    }
+
+    /* منوی موبایل */
+    .mobile-menu {
+      display: none;
+      position: fixed;
+      top: 72px;
+      left: 0;
+      right: 0;
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border-color);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+      z-index: 99;
+      padding: 16px;
+      animation: slideDown 0.3s ease;
+    }
+    @keyframes slideDown {
+      from { opacity: 0; transform: translateY(-10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .mobile-menu.open { display: block; }
+    .mobile-menu a {
+      display: block;
+      padding: 14px 16px;
+      color: var(--text-secondary);
+      font-size: 1rem;
+      font-weight: 500;
+      border-radius: var(--radius-sm);
+      transition: background-color 0.2s ease, color 0.2s ease;
+      border: 1px solid transparent;
+      margin-bottom: 8px;
+    }
+    .mobile-menu a:hover {
+      background: var(--accent-transparent);
+      color: var(--accent);
+      border-color: var(--accent);
+    }
+    .mobile-menu a.active {
+      background: var(--accent-transparent);
+      color: var(--accent);
+      border-color: var(--accent);
+    }
+
+    /* محتوا */
+    .main-container { max-width: 1000px; margin: 0 auto; padding: 40px 24px 80px; width: 100%; }
+    .page-header { margin-bottom: 32px; }
+    .page-title { font-size: clamp(1.8rem, 5vw, 3rem); font-weight: 800; letter-spacing: -1px; margin-bottom: 8px; }
+    .page-desc { color: var(--text-secondary); font-size: 1rem; }
+
+    /* جستجو */
+    .search-box { position: relative; margin-bottom: 24px; width: 100%; }
+    .search-box input {
+      width: 100%; padding: 14px 16px 14px 44px;
+      background: var(--bg-surface); border: 1px solid var(--border-color);
+      border-radius: var(--radius-md); color: var(--text-primary);
+      font-size: 0.95rem; transition: border-color 0.2s ease;
+    }
+    .search-box input:focus { border-color: var(--accent); }
+    .search-box svg {
+      position: absolute; left: 16px; top: 50%; transform: translateY(-50%);
+      width: 18px; height: 18px; color: var(--text-muted); pointer-events: none; z-index: 1;
+    }
+
+    /* تب‌ها */
+    .tabs { display: flex; gap: 8px; margin-bottom: 24px; border-bottom: 1px solid var(--border-color); overflow-x: auto; }
+    .tab-btn {
+      padding: 12px 20px; font-size: 0.95rem; font-weight: 600;
+      color: var(--text-secondary); border-bottom: 3px solid transparent;
+      transition: color 0.2s ease, border-color 0.2s ease;
+      cursor: pointer; white-space: nowrap; flex-shrink: 0;
+    }
+    .tab-btn:hover { color: var(--text-primary); }
+    .tab-btn.active { color: var(--accent); border-bottom-color: var(--accent); }
+    .tab-btn .count {
+      display: inline-block; margin-left: 6px; padding: 2px 8px;
+      background: var(--bg-elevated); border-radius: var(--radius-full);
+      font-size: 0.75rem; color: var(--text-muted);
+    }
+    .tab-btn.active .count { background: var(--accent-transparent); color: var(--accent); }
+
+    /* کارت‌ها */
+    .music-grid { display: flex; flex-direction: column; gap: 20px; }
+
+    .music-card {
+      background: var(--bg-surface); border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg); padding: 20px;
+      transition: border-color 0.2s ease;
+    }
+    .music-card:hover { border-color: var(--border-highlight); }
+
+    .card-header { display: flex; align-items: center; gap: 16px; margin-bottom: 16px; }
+    .music-cover {
+      width: 80px; height: 80px; flex-shrink: 0;
+      border-radius: var(--radius-md); overflow: hidden;
+      background: var(--bg-elevated);
+    }
+    .music-cover img { width: 100%; height: 100%; object-fit: cover; }
+    .music-info { flex: 1; min-width: 0; }
+    .music-title {
+      font-size: 1.15rem; font-weight: 700;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+
+    /* فصل‌ها */
+    .seasons-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+    .season-pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 6px 12px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-full);
+      color: var(--text-secondary);
+      font-size: 0.8rem; font-weight: 600;
+      cursor: pointer; transition: all 0.2s ease;
+    }
+    .season-pill:hover { border-color: var(--accent); color: var(--accent); }
+    .season-pill.active {
+      background: var(--accent-transparent);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+    .season-pill .season-num {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 20px; height: 20px;
+      background: var(--bg-surface); border-radius: 50%;
+      font-size: 0.7rem; font-weight: 700;
+    }
+    .season-pill.active .season-num { background: var(--accent); color: white; }
+
+    /* پخش‌کننده فعال */
+    .active-track {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 14px;
+    }
+    .active-track .music-title { font-size: 0.95rem; margin-bottom: 2px; }
+    .active-track .music-artist {
+      font-size: 0.8rem; color: var(--text-secondary); margin-bottom: 10px;
+    }
+
+    .music-audio { width: 100%; }
+    .music-audio audio {
+      width: 100%; height: 40px;
+      filter: invert(1) hue-rotate(180deg);
+    }
+    [data-theme="light"] .music-audio audio { filter: none; }
+
+    .no-result {
+      text-align: center; padding: 60px 20px; color: var(--text-muted);
+      font-size: 1rem;
+    }
+    .no-result::before {
+      content: '🎵'; display: block; font-size: 3rem; margin-bottom: 12px; opacity: 0.5;
+    }
+
+    /* ریسپانسیو */
+    @media (max-width: 1024px) {
+      .header-content { padding: 0 20px; }
+      .main-container { padding: 32px 20px 60px; }
+    }
+    @media (max-width: 768px) {
+      .hamburger-btn { display: flex; }
+      .header-content { height: 60px; padding: 0 16px; }
+      .logo { font-size: 1.3rem; }
+      .logo-icon { width: 28px; height: 28px; font-size: 1rem; }
+      .back-home-btn span { display: none; }
+      .back-home-btn { padding: 10px; border-radius: 50%; }
+      .back-home-btn:hover svg,
+      .back-wrapper.open .back-home-btn svg { transform: none; }
+      .back-wrapper .dropdown-menu { display: none; }
+      .mobile-menu { top: 60px; }
+      .main-container { padding: 24px 16px 60px; }
+      .page-title { font-size: 1.8rem; }
+      .page-desc { font-size: 0.9rem; }
+      .music-card { padding: 16px; }
+      .music-cover { width: 60px; height: 60px; }
+      .music-title { font-size: 1rem; }
+      .tab-btn { padding: 10px 16px; font-size: 0.85rem; }
+      .tab-btn .count { font-size: 0.7rem; }
+    }
+    @media (max-width: 480px) {
+      .main-container { padding: 20px 12px 50px; }
+      .page-title { font-size: 1.5rem; }
+      .music-card { padding: 14px; }
+      .season-pill { padding: 5px 10px; font-size: 0.75rem; }
+      .search-box input { padding: 12px 12px 12px 40px; font-size: 0.9rem; }
+      .music-cover { width: 56px; height: 56px; }
+    }
+    @media (max-width: 360px) {
+      .page-title { font-size: 1.3rem; }
+      .tab-btn { padding: 8px 12px; font-size: 0.8rem; }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="bg-container"></div>
+
+  <header class="site-header">
+    <div class="header-content">
+      <a href="index.html" class="logo">
+        <div class="logo-icon">A</div>
+        <div class="logo-text" data-i18n="logo">Anime<span>Verse</span></div>
+      </a>
+      <nav class="nav-menu"></nav>
+      <div style="display:flex; align-items:center; gap:10px;">
+        <button class="hamburger-btn" id="hamburgerBtn" aria-label="Menu">
+          <span></span>
+          <span></span>
+          <span></span>
+        </button>
+        <div class="back-wrapper" id="backWrapper">
+          <a href="index.html" class="back-home-btn" id="backHomeBtn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <line x1="19" y1="12" x2="5" y2="12"></line>
+              <polyline points="12 19 5 12 12 5"></polyline>
+            </svg>
+            <span data-i18n="menu_btn">Menu</span>
+          </a>
+          <div class="dropdown-menu">
+            <a href="index.html" data-i18n="nav_home">Home</a>
+            <a href="anime.html" data-i18n="nav_library">Library</a>
+            <a href="manga.html" data-i18n="nav_manga">Manga</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <div class="mobile-menu" id="mobileMenu">
+    <a href="index.html" data-i18n="nav_home">Home</a>
+    <a href="anime.html" data-i18n="nav_library">Library</a>
+    <a href="music.html" class="active" data-i18n="nav_music">Music</a>
+    <a href="manga.html" data-i18n="nav_manga">Manga</a>
+    <a href="about.html" data-i18n="nav_about">About</a>
+    <a href="rules.html" data-i18n="nav_rules">Rules</a>
+  </div>
+
+  <main class="main-container">
+    <div class="page-header">
+      <h1 class="page-title" data-i18n="music_title">Anime Music</h1>
+      <p class="page-desc" data-i18n="music_desc">Openings & Endings of your favorite series.</p>
+    </div>
+
+    <div class="search-box">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="11" cy="11" r="8"></circle>
+        <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+      </svg>
+      <input type="text" id="searchInput" placeholder="Search music..." data-i18n="search_placeholder">
+    </div>
+
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="opening" data-i18n="tab_opening">Openings <span class="count" id="openingCount">0</span></button>
+      <button class="tab-btn" data-tab="ending" data-i18n="tab_ending">Endings <span class="count" id="endingCount">0</span></button>
+    </div>
+
+    <div class="music-grid" id="musicGrid"></div>
+  </main>
+
+  <script>
+    const translations = {
+      en: {
+        logo: "Anime<span>Verse</span>",
+        nav_home: "Home",
+        nav_library: "Library",
+        nav_music: "Music",
+        nav_manga: "Manga",
+        nav_about: "About",
+        nav_rules: "Rules",
+        menu_btn: "Sections",
+        music_title: "Anime Music",
+        music_desc: "Openings & Endings of your favorite series.",
+        search_placeholder: "Search music...",
+        tab_opening: "Openings",
+        tab_ending: "Endings",
+        no_result: "No music found."
+      },
+      fa: {
+        logo: "Anime<span>Verse</span>",
+        nav_home: "خانه",
+        nav_library: "کتابخانه",
+        nav_music: "موسیقی",
+        nav_manga: "مانگا",
+        nav_about: "درباره",
+        nav_rules: "قوانین",
+        menu_btn: "بخش‌ها",
+        music_title: "موسیقی انیمه",
+        music_desc: "اوپنینگ و اندینگ سریال‌های مورد علاقه شما.",
+        search_placeholder: "جستجوی موسیقی...",
+        tab_opening: "اوپنینگ‌ها",
+        tab_ending: "اندینگ‌ها",
+        no_result: "موسیقی‌ای پیدا نشد."
+      },
+      zh: {
+        logo: "Anime<span>Verse</span>",
+        nav_home: "首页",
+        nav_library: "库",
+        nav_music: "音乐",
+        nav_manga: "漫画",
+        nav_about: "关于",
+        nav_rules: "规则",
+        menu_btn: "部分",
+        music_title: "动漫音乐",
+        music_desc: "您最喜欢的系列的片头曲和片尾曲。",
+        search_placeholder: "搜索音乐...",
+        tab_opening: "片头曲",
+        tab_ending: "片尾曲",
+        no_result: "未找到音乐。"
+      },
+      ja: {
+        logo: "Anime<span>Verse</span>",
+        nav_home: "ホーム",
+        nav_library: "ライブラリ",
+        nav_music: "音楽",
+        nav_manga: "漫画",
+        nav_about: "概要",
+        nav_rules: "ルール",
+        menu_btn: "セクション",
+        music_title: "アニメ音楽",
+        music_desc: "お気に入りのシリーズのオープニングとエンディング。",
+        search_placeholder: "音楽を検索...",
+        tab_opening: "オープニング",
+        tab_ending: "エンディング",
+        no_result: "音楽が見つかりません。"
+      }
+    };
+
+    let currentLang = 'en';
+    let currentAudio = null;
+    let currentTab = 'opening';
+    let activeSeasonIndex = {};
+
+    function applyLanguage(lang) {
+      if (lang === 'fa') {
+        lang = 'en';
+        const saved = localStorage.getItem('animeverse_state');
+        if (saved) {
+          try {
+            const parsed = JSON.parse(saved);
+            parsed.lang = 'en';
+            localStorage.setItem('animeverse_state', JSON.stringify(parsed));
+          } catch (e) { }
+        }
+      }
+      currentLang = lang;
+      const dict = translations[lang] || translations.en;
+
+      if (lang === 'ar') {
+        document.documentElement.setAttribute('dir', 'rtl');
+      } else {
+        document.documentElement.setAttribute('dir', 'ltr');
+      }
+      document.documentElement.setAttribute('lang', lang);
+
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (dict[key]) {
+          el.innerHTML = dict[key];
+        }
+      });
+
+      const searchInput = document.getElementById('searchInput');
+      if (searchInput && dict.search_placeholder) {
+        searchInput.placeholder = dict.search_placeholder;
+      }
+
+      renderMusic(searchInput ? searchInput.value : '');
+    }
+
+    const musicData = [
+      {
+        id: 1,
+        animeTitle: "Solo Leveling",
+        cover: "images (1).jpg",
+        seasons: [
+          {
+            seasonName: "Season 1",
+            opening: { title: "Opening 1", artist: "SawanoHiroyuki[nZk]", audio: "test.mp3" },
+            ending: { title: "Ending 1", artist: "TK from Ling tosite sigure", audio: "test.mp3" }
+          },
+          {
+            seasonName: "Season 2",
+            opening: { title: "Opening 2", artist: "LiSA", audio: "test.mp3" },
+            ending: { title: "Ending 2", artist: "Aimer", audio: "test.mp3" }
+          }
+        ]
+      },
+      {
+        id: 2,
+        animeTitle: "DanDaDan",
+        cover: "Dan Da Dan.jpg",
+        seasons: [
+          {
+            seasonName: "Season 1",
+            opening: { title: "Opening 1", artist: "Creepy Nuts", audio: "test.mp3" },
+            ending: { title: "Ending 1", artist: "Zutomayo", audio: "test.mp3" }
+          },
+          {
+            seasonName: "Season 2",
+            opening: { title: "Opening 2", artist: "Ado", audio: "test.mp3" },
+            ending: { title: "Ending 2", artist: "Eve", audio: "test.mp3" }
+          }
+        ]
+      },
+      {
+        id: 3,
+        animeTitle: "ERASED",
+        cover: "cover.jpg",
+        seasons: [
+          {
+            seasonName: "Season 1",
+            opening: { title: "Opening 1", artist: "Asian Kung-Fu Generation", audio: "test.mp3" },
+            ending: { title: "Ending 1", artist: "Sayuri", audio: "test.mp3" }
+          }
+        ]
+      }
+    ];
+
+    function renderMusic(filter = "") {
+      const grid = document.getElementById('musicGrid');
+      grid.innerHTML = '';
+
+      const q = filter.toLowerCase();
+      const dict = translations[currentLang] || translations.en;
+
+      musicData.forEach(m => {
+        const allTracks = [];
+        m.seasons.forEach(s => { allTracks.push(s.opening, s.ending); });
+        const matchAnime = m.animeTitle.toLowerCase().includes(q);
+        const matchTrack = allTracks.some(t =>
+          t.title.toLowerCase().includes(q) || t.artist.toLowerCase().includes(q)
+        );
+        if (filter && !matchAnime && !matchTrack) return;
+
+        if (activeSeasonIndex[m.id] === undefined) activeSeasonIndex[m.id] = 0;
+        const activeIdx = activeSeasonIndex[m.id];
+        const activeSeason = m.seasons[activeIdx];
+        const activeTrack = currentTab === 'opening' ? activeSeason.opening : activeSeason.ending;
+
+        let pillsHtml = '';
+        m.seasons.forEach((s, sIdx) => {
+          pillsHtml += `
+            <button class="season-pill ${sIdx === activeIdx ? 'active' : ''}" data-anime-id="${m.id}" data-season-idx="${sIdx}">
+              <span class="season-num">${sIdx + 1}</span>
+              ${s.seasonName}
+            </button>
+          `;
+        });
+
+        const card = document.createElement('div');
+        card.className = 'music-card';
+        card.innerHTML = `
+          <div class="card-header">
+            <div class="music-cover">
+              <img src="${m.cover}" alt="${m.animeTitle}" loading="lazy">
+            </div>
+            <div class="music-info">
+              <div class="music-title">${m.animeTitle}</div>
+            </div>
+          </div>
+          <div class="seasons-row">${pillsHtml}</div>
+          <div class="active-track">
+            <div class="music-title">${activeTrack.title}</div>
+            <div class="music-artist">${activeTrack.artist}</div>
+            <div class="music-audio">
+              <audio controls preload="metadata" src="${activeTrack.audio}" id="audio-${m.id}-${activeIdx}-${currentTab}"></audio>
+            </div>
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+
+      if (grid.innerHTML === '') {
+        grid.innerHTML = `<div class="no-result">${dict.no_result}</div>`;
+      }
+
+      document.querySelectorAll('.season-pill').forEach(pill => {
+        pill.onclick = () => {
+          const animeId = parseInt(pill.dataset.animeId);
+          const seasonIdx = parseInt(pill.dataset.seasonIdx);
+
+          if (currentAudio) {
+            currentAudio.pause();
+            currentAudio = null;
+          }
+
+          activeSeasonIndex[animeId] = seasonIdx;
+          renderMusic(document.getElementById('searchInput').value);
+        };
+      });
+
+      document.querySelectorAll('audio').forEach(audio => {
+        audio.onplay = () => {
+          if (currentAudio && currentAudio !== audio) currentAudio.pause();
+          currentAudio = audio;
+        };
+        audio.onended = () => {
+          if (currentAudio === audio) currentAudio = null;
+        };
+      });
+    }
+
+    function updateCounts() {
+      document.getElementById('openingCount').textContent = musicData.length;
+      document.getElementById('endingCount').textContent = musicData.length;
+    }
+
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.onclick = () => {
+        if (currentAudio) { currentAudio.pause(); currentAudio = null; }
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        currentTab = btn.dataset.tab;
+        renderMusic(document.getElementById('searchInput').value);
+      };
+    });
+
+    document.getElementById('searchInput').addEventListener('input', (e) => {
+      renderMusic(e.target.value);
+    });
+
+    const hamburgerBtn = document.getElementById('hamburgerBtn');
+    const mobileMenu = document.getElementById('mobileMenu');
+    hamburgerBtn.addEventListener('click', () => {
+      hamburgerBtn.classList.toggle('active');
+      mobileMenu.classList.toggle('open');
+    });
+
+    document.querySelectorAll('.mobile-menu a').forEach(link => {
+      link.addEventListener('click', () => {
+        hamburgerBtn.classList.remove('active');
+        mobileMenu.classList.remove('open');
+      });
+    });
+
+    // منوی کشویی دسکتاپ - هم هاور، هم کلیک
+    const backWrapper = document.getElementById('backWrapper');
+    const backHomeBtn = document.getElementById('backHomeBtn');
+
+    backHomeBtn.addEventListener('click', (e) => {
+      e.preventDefault();
+      backWrapper.classList.toggle('open');
+    });
+
+    // بستن منو با کلیک بیرون
+    document.addEventListener('click', (e) => {
+      if (!backWrapper.contains(e.target)) {
+        backWrapper.classList.remove('open');
+      }
+    });
+
+    document.addEventListener('DOMContentLoaded', () => {
+      const saved = localStorage.getItem('animeverse_state');
+      let lang = 'en';
+      if (saved) {
+        try {
+          const parsed = JSON.parse(saved);
+          lang = parsed.lang || 'en';
+        } catch (e) { }
+      }
+      updateCounts();
+      applyLanguage(lang);
+    });
+
+    window.addEventListener('storage', (e) => {
+      if (e.key === 'animeverse_state' && e.newValue) {
+        try {
+          const parsed = JSON.parse(e.newValue);
+          if (parsed.lang) applyLanguage(parsed.lang);
+        } catch (err) { }
+      }
+    });
+  </script>
+</body>
+</html>

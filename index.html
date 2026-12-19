@@ -1,0 +1,1525 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Premium Anime Gallery Platform">
+  <link rel="icon" type="image/png" href="favicon.png">
+  <link rel="apple-touch-icon" href="favicon.png">
+  <link rel="icon" sizes="192x192" href="favicon.png">
+  <title>Anime Verse</title>
+
+  <script>
+    (function () {
+      // این کد قبل از رندر شدن صفحه اجرا میشه تا پرش نداشته باشیم
+      const saved = localStorage.getItem('animeverse_state');
+      if (saved) {
+        try {
+          const parsed = JSON.parse(saved);
+
+          // 1. اعمال زبان و جهت (RTL/LTR)
+          if (parsed.lang) {
+            document.documentElement.setAttribute('lang', parsed.lang);
+            if (parsed.lang === 'fa' || parsed.lang === 'ar') {
+              document.documentElement.setAttribute('dir', 'rtl');
+            } else {
+              document.documentElement.setAttribute('dir', 'ltr');
+            }
+          }
+
+          // 2. اعمال تم
+          if (parsed.theme && parsed.theme !== 'default') {
+            document.documentElement.setAttribute('data-theme', parsed.theme);
+          }
+
+          // 3. اعمال رنگ اصلی
+          if (parsed.accent) {
+            const r = parseInt(parsed.accent.slice(1, 3), 16);
+            const g = parseInt(parsed.accent.slice(3, 5), 16);
+            const b = parseInt(parsed.accent.slice(5, 7), 16);
+            const root = document.documentElement;
+            root.style.setProperty('--accent', parsed.accent);
+            root.style.setProperty('--accent-transparent', `rgba(${r}, ${g}, ${b}, 0.15)`);
+            root.style.setProperty('--glow-color', `rgba(${r}, ${g}, ${b}, 0.2)`);
+          }
+        } catch (e) { }
+      }
+    })();
+  </script>
+
+  <style>
+    /* =========================================
+       1. VARIABLES & THEME SYSTEM
+       ========================================= */
+    :root {
+      --bg-base: #050507;
+      --bg-surface: #0d0d12;
+      --bg-surface-hover: #15151c;
+      --bg-elevated: #1a1a24;
+      --text-primary: #ffffff;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+      --border-color: #272732;
+      --border-highlight: #3f3f52;
+      --accent: #6366f1;
+      --accent-hover: #818cf8;
+      --accent-transparent: rgba(99, 102, 241, 0.15);
+      --glow-color: rgba(99, 102, 241, 0.2);
+      --font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-fa: 'Vazirmatn', 'Tahoma', sans-serif;
+      --radius-sm: 8px;
+      --radius-md: 16px;
+      --radius-lg: 24px;
+      --radius-full: 9999px;
+      --transition-fast: 0.15s ease;
+      --transition-normal: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      --transition-slow: 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    [data-theme="light"] {
+      --bg-base: #f8fafc;
+      --bg-surface: #e0e0e0;
+      --bg-surface-hover: #f1f5f9;
+      --bg-elevated: #e2e8f0;
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #94a3b8;
+      --border-color: #e2e8f0;
+      --border-highlight: #cbd5e1;
+      --glow-color: rgba(99, 102, 241, 0.08);
+    }
+
+    [data-theme="midnight"] {
+      --bg-base: #02071b;
+      --bg-surface: #0f172a;
+      --bg-surface-hover: #1e293b;
+      --accent: #38bdf8;
+      --glow-color: rgba(56, 189, 248, 0.2);
+      --accent-transparent: rgba(56, 189, 248, 0.15);
+    }
+
+    [data-theme="forest"] {
+      --bg-base: #001600;
+      --bg-surface: #001610;
+      --bg-surface-hover: #045322;
+      --accent: #123100;
+      --glow-color: rgba(255, 255, 255, 0.2);
+      --accent-transparent: rgba(16, 185, 129, 0.15);
+    }
+
+    [data-theme="crimson"] {
+      --bg-base: #1a0505;
+      --bg-surface: #2a0a0a;
+      --bg-surface-hover: #3a0f0f;
+      --accent: #ef4444;
+      --glow-color: rgba(239, 68, 68, 0.2);
+      --accent-transparent: rgba(239, 68, 68, 0.15);
+    }
+
+    /* =========================================
+       2. RESET & BASE STYLES
+       ========================================= */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+      font-family: var(--font-family);
+      background-color: var(--bg-base);
+      color: var(--text-primary);
+      line-height: 1.6;
+      min-height: 100vh;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      transition: background-color var(--transition-normal), color var(--transition-normal);
+    }
+
+    body[dir="rtl"] {
+      font-family: var(--font-fa);
+    }
+
+    a {
+      text-decoration: none;
+      color: inherit;
+    }
+
+    button {
+      font-family: inherit;
+      border: none;
+      background: none;
+      cursor: pointer;
+    }
+
+    ul {
+      list-style: none;
+    }
+
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+
+    ::-webkit-scrollbar-track {
+      background: var(--bg-base);
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: var(--border-highlight);
+      border-radius: var(--radius-full);
+      border: 2px solid var(--bg-base);
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+      background: var(--accent);
+    }
+
+    /* =========================================
+       3. BACKGROUND (OPTIMIZED)
+       ========================================= */
+    .bg-container {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      z-index: -1;
+      pointer-events: none;
+      background: radial-gradient(circle at 15% 50%, var(--glow-color) 0%, transparent 50%),
+        radial-gradient(circle at 85% 30%, var(--glow-color) 0%, transparent 50%);
+      transition: background var(--transition-slow);
+    }
+
+    /* =========================================
+       4. HEADER
+       ========================================= */
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background-color: var(--bg-base);
+      border-bottom: 1px solid var(--border-color);
+      transition: background-color var(--transition-normal), border-color var(--transition-normal);
+    }
+
+    .header-content {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 0 24px;
+      height: 72px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .logo {
+      font-size: 1.5rem;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .logo-icon {
+      width: 32px;
+      height: 32px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-hover));
+      border-radius: var(--radius-sm);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: rgb(0, 0, 0);
+      font-size: 1.2rem;
+    }
+
+    .logo-text span {
+      color: var(--accent);
+      transition: color var(--transition-normal);
+    }
+
+    .nav-menu {
+      display: flex;
+      gap: 32px;
+      align-items: center;
+    }
+
+    .nav-link {
+      font-size: 0.95rem;
+      font-weight: 500;
+      color: var(--text-secondary);
+      position: relative;
+      transition: color var(--transition-fast);
+      padding: 8px 0;
+    }
+
+    .nav-link:hover {
+      color: var(--text-primary);
+    }
+
+    .nav-link::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 0%;
+      height: 2px;
+      background: var(--accent);
+      transition: width var(--transition-normal);
+      border-radius: var(--radius-full);
+    }
+
+    .nav-link:hover::after,
+    .nav-link.active::after {
+      width: 100%;
+    }
+
+    .settings-trigger {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 20px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-full);
+      color: var(--text-primary);
+      font-size: 0.9rem;
+      font-weight: 500;
+      transition: all var(--transition-normal);
+    }
+
+    .settings-trigger:hover {
+      border-color: var(--accent);
+      background: var(--accent-transparent);
+      color: var(--accent);
+    }
+
+    .settings-trigger svg {
+      width: 18px;
+      height: 18px;
+      transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .settings-trigger:hover svg {
+      transform: rotate(90deg);
+    }
+
+    /* =========================================
+       5. HERO SECTION
+       ========================================= */
+    .main-container {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    .hero-section {
+      padding: 100px 0 80px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 16px;
+      background: var(--accent-transparent);
+      color: var(--accent);
+      border: 1px solid rgba(99, 102, 241, 0.3);
+      border-radius: var(--radius-full);
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-bottom: 24px;
+      animation: fadeUp 0.8s var(--transition-slow) both;
+    }
+
+    .hero-title {
+      font-size: clamp(2.5rem, 6vw, 4.5rem);
+      font-weight: 800;
+      line-height: 1.1;
+      letter-spacing: -1.5px;
+      margin-bottom: 24px;
+      background: linear-gradient(180deg, var(--text-primary) 0%, var(--text-secondary) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      animation: fadeUp 0.8s var(--transition-slow) 0.1s both;
+    }
+
+    .hero-desc {
+      font-size: 1.15rem;
+      color: var(--text-secondary);
+      max-width: 600px;
+      margin-bottom: 40px;
+      animation: fadeUp 0.8s var(--transition-slow) 0.2s both;
+    }
+
+    .hero-actions {
+      display: flex;
+      gap: 16px;
+      animation: fadeUp 0.8s var(--transition-slow) 0.3s both;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 14px 32px;
+      border-radius: var(--radius-full);
+      font-size: 1rem;
+      font-weight: 600;
+      transition: all var(--transition-normal);
+      cursor: pointer;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: white;
+      box-shadow: 0 4px 14px 0 var(--accent-transparent);
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px 0 var(--accent-transparent);
+    }
+
+    .btn-secondary {
+      background: var(--accent);
+      color: white;;
+      border: 1px solid var(--border-color);
+    }
+
+    .btn-secondary:hover {
+      background: var(--accent-hover);
+      border-color: var(--border-highlight);
+      transform: translateY(-2px);
+    }
+
+    /* =========================================
+       6. FEATURE CARDS GRID
+       ========================================= */
+    .features-section {
+      padding: 40px 0 100px;
+    }
+
+    .section-header {
+      margin-bottom: 48px;
+      text-align: center;
+    }
+
+    .section-title {
+      font-size: 2rem;
+      font-weight: 700;
+      margin-bottom: 12px;
+    }
+
+    .section-subtitle {
+      color: var(--text-secondary);
+      font-size: 1rem;
+    }
+
+    .grid-container {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 24px;
+    }
+
+    .card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      padding: 32px;
+      transition: transform var(--transition-normal), border-color var(--transition-normal), box-shadow var(--transition-normal);
+      display: flex;
+      flex-direction: column;
+      animation: fadeUp 0.6s var(--transition-slow) both;
+      will-change: transform;
+    }
+
+    .card:hover {
+      border-color: var(--border-highlight);
+      transform: translateY(-4px);
+      box-shadow: 0 20px 40px -10px rgba(0, 0, 0, 0.3);
+    }
+
+    .card-icon {
+      width: 56px;
+      height: 56px;
+      border-radius: var(--radius-md);
+      background: var(--accent-transparent);
+      color: var(--accent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 24px;
+      transition: all var(--transition-normal);
+    }
+
+    .card:hover .card-icon {
+      background: var(--accent);
+      color: white;
+      transform: scale(1.1) rotate(-5deg);
+    }
+
+    .card-title {
+      font-size: 1.25rem;
+      font-weight: 600;
+      margin-bottom: 12px;
+    }
+
+    .card-desc {
+      color: var(--text-secondary);
+      font-size: 0.95rem;
+      line-height: 1.6;
+      flex-grow: 1;
+    }
+
+    .card-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 24px;
+      color: var(--accent);
+      font-weight: 500;
+      font-size: 0.95rem;
+      transition: gap var(--transition-fast);
+    }
+
+    .card:hover .card-link {
+      gap: 12px;
+    }
+
+    /* =========================================
+       7. AUTO SLIDER SECTION
+       ========================================= */
+    .slider-section {
+      padding: 40px 0 100px;
+    }
+
+    .slider-wrapper {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.2);
+    }
+
+    .slider-track {
+      display: flex;
+      transition: transform var(--transition-slow);
+      will-change: transform;
+      transform: translate3d(0, 0, 0);
+    }
+
+    .slide {
+      min-width: 100%;
+      padding: 60px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.02) 0%, transparent 100%);
+    }
+
+    .slide-tag {
+      color: var(--accent);
+      font-size: 0.85rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 16px;
+    }
+
+    .slide-title {
+      font-size: 2.2rem;
+      font-weight: 700;
+      margin-bottom: 16px;
+      line-height: 1.2;
+    }
+
+    .slide-desc {
+      color: var(--text-secondary);
+      font-size: 1.1rem;
+      margin-bottom: 32px;
+      max-width: 600px;
+    }
+
+    .slide-btn {
+      align-self: flex-start;
+      padding: 12px 28px;
+      background: var(--text-primary);
+      color: var(--bg-base);
+      border-radius: var(--radius-full);
+      font-weight: 600;
+      font-size: 0.95rem;
+      transition: transform var(--transition-fast);
+    }
+
+    .slide-btn:hover {
+      transform: scale(1.05);
+    }
+
+    .slider-controls {
+      position: absolute;
+      bottom: 24px;
+      right: 24px;
+      display: flex;
+      gap: 8px;
+      z-index: 10;
+    }
+
+    body[dir="rtl"] .slider-controls {
+      right: auto;
+      left: 24px;
+    }
+
+    .slider-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--border-highlight);
+      cursor: pointer;
+      transition: all var(--transition-normal);
+    }
+
+    .slider-dot.active {
+      background: var(--accent);
+      width: 24px;
+      border-radius: var(--radius-full);
+    }
+
+    /* =========================================
+       8. SETTINGS PANEL
+       ========================================= */
+    .settings-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.6);
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity var(--transition-normal), visibility var(--transition-normal);
+      z-index: 998;
+    }
+
+    .settings-overlay.active {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .settings-panel {
+      position: fixed;
+      top: 0;
+      right: 0;
+      width: 100%;
+      max-width: 400px;
+      height: 100vh;
+      background: var(--bg-surface);
+      border-left: 1px solid var(--border-color);
+      z-index: 999;
+      display: flex;
+      flex-direction: column;
+      transform: translateX(100%);
+      transition: transform var(--transition-slow);
+      will-change: transform;
+      box-shadow: -10px 0 40px rgba(0, 0, 0, 0.5);
+    }
+
+    body[dir="rtl"] .settings-panel {
+      right: auto;
+      left: 0;
+      border-left: none;
+      border-right: 1px solid var(--border-color);
+      transform: translateX(-100%);
+      box-shadow: 10px 0 40px rgba(0, 0, 0, 0.5);
+    }
+
+    .settings-panel.active {
+      transform: translateX(0);
+    }
+
+    .settings-header {
+      padding: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .settings-header h2 {
+      font-size: 1.25rem;
+      font-weight: 700;
+    }
+
+    .close-settings {
+      width: 36px;
+      height: 36px;
+      border-radius: var(--radius-sm);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-secondary);
+      background: var(--bg-base);
+      transition: all var(--transition-fast);
+    }
+
+    .close-settings:hover {
+      background: var(--bg-surface-hover);
+      color: var(--text-primary);
+    }
+
+    .settings-body {
+      padding: 24px;
+      overflow-y: auto;
+      flex-grow: 1;
+    }
+
+    .setting-group {
+      margin-bottom: 32px;
+    }
+
+    .setting-label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 16px;
+    }
+
+    .custom-select {
+      width: 100%;
+      padding: 14px 16px;
+      background: var(--bg-base);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 1rem;
+      appearance: none;
+      outline: none;
+      cursor: pointer;
+      transition: border-color var(--transition-fast);
+      background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
+      background-repeat: no-repeat;
+      background-position: right 16px center;
+      background-size: 18px;
+    }
+
+    body[dir="rtl"] .custom-select {
+      background-position: left 16px center;
+    }
+
+    .custom-select:focus {
+      border-color: var(--accent);
+    }
+
+    .theme-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .theme-option {
+      padding: 16px;
+      border-radius: var(--radius-md);
+      border: 2px solid var(--border-color);
+      background: var(--bg-base);
+      color: var(--text-primary);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      transition: border-color var(--transition-fast);
+    }
+
+    .theme-option:hover {
+      border-color: var(--border-highlight);
+    }
+
+    .theme-option.active {
+      border-color: var(--accent);
+      background: var(--accent-transparent);
+    }
+
+    .theme-preview {
+      width: 100%;
+      height: 32px;
+      border-radius: var(--radius-sm);
+      display: flex;
+      overflow: hidden;
+    }
+
+    .preview-dark {
+      background: #050507;
+      flex: 1;
+    }
+
+    .preview-light {
+      background: #f8fafc;
+      flex: 1;
+    }
+
+    .preview-midnight {
+      background: #06112c;
+      flex: 1;
+    }
+
+    .preview-forest {
+      background: #0c3a1a;
+      flex: 1;
+    }
+
+    .theme-name {
+      font-size: 0.85rem;
+      font-weight: 500;
+    }
+
+    .color-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 12px;
+    }
+
+    .color-swatch {
+      aspect-ratio: 1;
+      border-radius: 50%;
+      cursor: pointer;
+      border: 3px solid transparent;
+      transition: transform var(--transition-fast), border-color var(--transition-fast);
+      position: relative;
+    }
+
+    .color-swatch:hover {
+      transform: scale(1.1);
+    }
+
+    .color-swatch.active {
+      border-color: var(--text-primary);
+      transform: scale(1.1);
+    }
+
+    .color-swatch.active::after {
+      content: '';
+      position: absolute;
+      inset: -6px;
+      border-radius: 50%;
+      border: 1px solid var(--text-primary);
+      opacity: 0.3;
+    }
+
+    .btn-reset {
+      width: 100%;
+      padding: 16px;
+      background: rgba(239, 68, 68, 0.1);
+      color: #ef4444;
+      border: 1px solid rgba(239, 68, 68, 0.2);
+      border-radius: var(--radius-md);
+      font-family: inherit;
+      font-size: 1rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      cursor: pointer;
+      transition: background var(--transition-fast);
+    }
+
+    .btn-reset:hover {
+      background: rgba(239, 68, 68, 0.2);
+    }
+
+    /* =========================================
+       9. FOOTER
+       ========================================= */
+    .site-footer {
+      border-top: 1px solid var(--border-color);
+      padding: 40px 24px;
+      margin-top: 80px;
+      background: var(--bg-surface);
+    }
+
+    .footer-content {
+      max-width: 1280px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 20px;
+    }
+
+    .footer-text {
+      color: var(--text-muted);
+      font-size: 0.9rem;
+    }
+
+    .footer-links {
+      display: flex;
+      gap: 24px;
+    }
+
+    .footer-link {
+      color: var(--text-secondary);
+      font-size: 0.9rem;
+      transition: color var(--transition-fast);
+    }
+
+    .footer-link:hover {
+      color: var(--accent);
+    }
+
+    /* =========================================
+       10. ANIMATIONS
+       ========================================= */
+    @keyframes fadeUp {
+      from {
+        opacity: 0;
+        transform: translateY(24px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* =========================================
+       11. RESPONSIVE DESIGN
+       ========================================= */
+    @media (max-width: 768px) {
+      .nav-menu {
+        display: none;
+      }
+
+      .hero-section {
+        padding: 60px 0 40px;
+      }
+
+      .hero-title {
+        font-size: 2.2rem;
+      }
+
+      .grid-container {
+        grid-template-columns: 1fr;
+      }
+
+      .slide {
+        padding: 40px 24px;
+      }
+
+      .slide-title {
+        font-size: 1.6rem;
+      }
+
+      .settings-panel {
+        max-width: 100%;
+      }
+
+      .footer-content {
+        flex-direction: column;
+        text-align: center;
+      }
+    }
+
+    /* =========================================
+   لوگوی متحرک رنگی (Animated Logo)
+   ========================================= */
+    .logo-icon {
+      background-size: 300% 300% !important;
+      animation: logoGradient 2s ease infinite !important;
+      color: #fff !important;
+      box-shadow: 0 0 20px rgba(99, 102, 241, 0.5);
+      transition: box-shadow 0.3s ease;
+    }
+
+    .logo-icon:hover {
+      box-shadow: 0 0 35px rgba(99, 102, 241, 0.9), 0 0 15px rgba(236, 72, 153, 0.6);
+    }
+
+    @keyframes logoGradient {
+      0% {
+        background-image: linear-gradient(135deg, #6366f1, #ec4899, #f59e0b, #10b981);
+        background-position: 0% 50%;
+      }
+
+      25% {
+        background-image: linear-gradient(135deg, #ec4899, #f59e0b, #10b981, #3b82f6);
+        background-position: 100% 50%;
+      }
+
+      50% {
+        background-image: linear-gradient(135deg, #f59e0b, #10b981, #3b82f6, #6366f1);
+        background-position: 0% 50%;
+      }
+
+      75% {
+        background-image: linear-gradient(135deg, #10b981, #3b82f6, #6366f1, #ec4899);
+        background-position: 100% 50%;
+      }
+
+      100% {
+        background-image: linear-gradient(135deg, #6366f1, #ec4899, #f59e0b, #10b981);
+        background-position: 0% 50%;
+      }
+    }
+
+    /* اگه خواستی رنگ حرف A هم موقع هاور تغییر کنه */
+    .logo:hover .logo-icon {
+      transform: scale(1.1) rotate(-5deg);
+      transition: transform 0.3s ease;
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- Background -->
+  <div class="bg-container"></div>
+
+  <!-- Header -->
+  <header class="site-header">
+    <div class="header-content">
+      <!-- لینک به فایل home.html -->
+      <a href="index.html" class="logo">
+        <div class="logo-icon">A</div>
+        <div class="logo-text" data-i18n="logo">Anime<span>Verse</span></div>
+      </a>
+
+      <nav class="nav-menu">
+        <!-- لینک‌های About و Rules از هدر حذف شدن و به فوتر منتقل شدن -->
+      </nav>
+
+      <button class="settings-trigger" id="openSettingsBtn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+          stroke-linejoin="round">
+          <circle cx="12" cy="12" r="3"></circle>
+          <path
+            d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z">
+          </path>
+        </svg>
+        <span data-i18n="nav_settings">Settings</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="main-container">
+    <section class="hero-section">
+      <div class="hero-badge" data-i18n="hero_badge">V2.0 is now live</div>
+      <h1 class="hero-title" data-i18n="hero_title">Discover Your Next Favorite Anime</h1>
+      <p class="hero-desc" data-i18n="hero_desc">A premium, lightning-fast platform built to manage, explore, and stream
+        your anime collection with world-class design.</p>
+      <div class="hero-actions">
+        <a href="anime.html" class="btn btn-primary" data-i18n="btn_start">Anime</a>
+        <!-- لینک به about.html -->
+        <a href="manga.html" class="btn btn-secondary" data-i18n="btn_learn">Manga</a>
+      </div>
+    </section>
+
+    <section class="features-section">
+      <div class="section-header">
+        <h2 class="section-title" data-i18n="features_title">Everything You Need</h2>
+        <p class="section-subtitle" data-i18n="features_desc">Built with performance and aesthetics in mind.</p>
+      </div>
+
+      <div class="grid-container">
+        <div class="card">
+          <div class="card-icon">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+              stroke-linecap="round" stroke-linejoin="round">
+              <rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect>
+              <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path>
+            </svg>
+          </div>
+          <h3 class="card-title" data-i18n="f1_title">Vast Library</h3>
+          <p class="card-desc" data-i18n="f1_desc">Access thousands of titles categorized by genre, season, and year for
+            easy discovery.</p>
+          <a href="manga.html" class="card-link" data-i18n="f1_link">Explore Library &rarr;</a>
+        </div>
+
+        <div class="card">
+          <div class="card-icon">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+              stroke-linecap="round" stroke-linejoin="round">
+              <polygon
+                points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2">
+              </polygon>
+            </svg>
+          </div>
+          <h3 class="card-title" data-i18n="f2_title">Track Progress</h3>
+          <p class="card-desc" data-i18n="f2_desc">Never lose your place again. Mark episodes as watched and track your
+            journey automatically.</p>
+          <!-- لینک به about.html -->
+          <a href="music.html" class="card-link" data-i18n="f2_link">Start Tracking &rarr;</a>
+        </div>
+
+        <div class="card">
+          <div class="card-icon">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+              stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"></path>
+            </svg>
+          </div>
+          <h3 class="card-title" data-i18n="f3_title">Premium UI/UX</h3>
+          <p class="card-desc" data-i18n="f3_desc">Experience a blazing-fast interface with smooth animations and
+            customizable themes.</p>
+          <!-- لینک به rules.html -->
+          <a href="anime.html" class="card-link" data-i18n="f3_link">Customize Now &rarr;</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="slider-section">
+      <div class="slider-wrapper">
+        <div class="slider-track" id="heroSlider">
+          <div class="slide">
+            <span class="slide-tag" data-i18n="s1_tag">Featured</span>
+            <h2 class="slide-title" data-i18n="s1_title">Top Rated of 2026</h2>
+            <p class="slide-desc" data-i18n="s1_desc">Explore the most critically acclaimed anime series of the year,
+              hand-picked by our community.</p>
+            <a href="anime.html" class="slide-btn" data-i18n="s1_btn">View List</a>
+          </div>
+          <div class="slide">
+            <span class="slide-tag" data-i18n="s2_tag">Update</span>
+            <h2 class="slide-title" data-i18n="s2_title">Winter Season is Here</h2>
+            <p class="slide-desc" data-i18n="s2_desc">Check out the newest releases and simulcasts added to the library
+              this week.</p>
+            <a href="anime.html" class="slide-btn" data-i18n="s2_btn">Explore New</a>
+          </div>
+          <div class="slide">
+            <span class="slide-tag" data-i18n="s3_tag">System</span>
+            <h2 class="slide-title" data-i18n="s3_title">Optimized for Mobile</h2>
+            <p class="slide-desc" data-i18n="s3_desc">The entire platform is redesigned to be flawless on your phone,
+              tablet, and desktop.</p>
+            <!-- لینک به about.html -->
+            <a href="manga.html" class="slide-btn" data-i18n="s3_btn">Manga</a>
+          </div>
+        </div>
+        <div class="slider-controls" id="sliderControls"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="site-footer">
+    <div class="footer-content">
+      <div class="footer-text" data-i18n="footer_copy">&copy; 2026 AnimeVerse. All rights reserved.</div>
+      <div class="footer-links">
+        <!-- لینک به rules.html -->
+        <!-- <a href="rules.html" class="footer-link" data-i18n="footer_terms">Terms</a> -->
+        <!-- <a href="anime.html" class="footer-link" data-i18n="footer_privacy">Privacy</a> -->
+        <a href="tel:+989394809893" class="footer-link" data-i18n="footer_contact">Contact</a>
+        <a href="about.html" class="footer-link" data-i18n="nav_about">About</a>
+        <a href="rules.html" class="footer-link" data-i18n="nav_rules">Rules</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Settings Overlay & Panel -->
+  <div class="settings-overlay" id="settingsOverlay"></div>
+  <aside class="settings-panel" id="settingsPanel">
+    <div class="settings-header">
+      <h2 data-i18n="nav_settings">Settings</h2>
+      <button class="close-settings" id="closeSettingsBtn">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+          stroke-linecap="round" stroke-linejoin="round">
+          <line x1="18" y1="6" x2="6" y2="18"></line>
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+        </svg>
+      </button>
+    </div>
+
+    <div class="settings-body">
+      <div class="setting-group">
+        <label class="setting-label" data-i18n="set_language">Language</label>
+        <select class="custom-select" id="languageSelect">
+          <option value="en">English</option>
+          <option value="fa">فارسی (Persian)</option>
+          <option value="zh">中文 (Chinese)</option>
+          <option value="ja">日本語 (Japanese)</option>
+        </select>
+      </div>
+
+      <div class="setting-group">
+        <label class="setting-label" data-i18n="set_theme">Color Theme</label>
+        <div class="theme-grid">
+          <button class="theme-option active" data-theme-val="default">
+            <div class="theme-preview">
+              <div class="preview-dark"></div>
+            </div>
+            <span class="theme-name">Dark</span>
+          </button>
+          <button class="theme-option" data-theme-val="light">
+            <div class="theme-preview">
+              <div class="preview-light"></div>
+            </div>
+            <span class="theme-name">Light</span>
+          </button>
+          <button class="theme-option" data-theme-val="midnight">
+            <div class="theme-preview">
+              <div class="preview-midnight"></div>
+            </div>
+            <span class="theme-name">Midnight</span>
+          </button>
+          <button class="theme-option" data-theme-val="forest">
+            <div class="theme-preview">
+              <div class="preview-forest"></div>
+            </div>
+            <span class="theme-name">Forest</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="setting-group">
+        <label class="setting-label" data-i18n="set_accent">Accent Color</label>
+        <div class="color-grid" id="colorGrid">
+          <div class="color-swatch active" data-color="#6366f1" style="background: #6366f1;"></div>
+          <div class="color-swatch" data-color="#3b82f6" style="background: #3b82f6;"></div>
+          <div class="color-swatch" data-color="#10b981" style="background: #10b981;"></div>
+          <div class="color-swatch" data-color="#ef4444" style="background: #ef4444;"></div>
+          <div class="color-swatch" data-color="#f59e0b" style="background: #f59e0b;"></div>
+          <div class="color-swatch" data-color="#3a3a3a" style="background: #3a3a3a;"></div>
+          <div class="color-swatch" data-color="#114911" style="background: #114911;"></div>
+          <div class="color-swatch" data-color="#647a00" style="background: #647a00;"></div>
+          <div class="color-swatch" data-color="#a200ff" style="background: #a200ff;"></div>
+          <div class="color-swatch" data-color="#170055" style="background: #170055;"></div>
+        </div>
+      </div>
+
+      <div class="setting-group">
+        <button class="btn-reset" id="resetBtn">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path>
+            <path d="M3 3v5h5"></path>
+          </svg>
+          <span data-i18n="set_reset">Reset All</span>
+        </button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- JavaScript -->
+  <script>
+    // 1. TRANSLATIONS
+    const locales = {
+      en: {
+        logo: "Anime<span>Verse</span>", nav_home: "Home", nav_rules: "Rules", nav_about: "About", nav_settings: "Settings",
+        hero_badge: "V2.0 is now live", hero_title: "Discover Your Next Favorite Anime",
+        hero_desc: "A premium, lightning-fast platform built to manage, explore, and stream your anime collection with world-class design.",
+        btn_start: "Anime", btn_learn: "Manga",
+        features_title: "Everything You Need", features_desc: "Built with performance and aesthetics in mind.",
+        f1_title: "Manga", f1_desc: "Different manga from every anime with all their chapters... I won't waste your time, go see for yourself.", f1_link: "Explore Library &rarr;",
+        f2_title: "Opening & Ending Music", f2_desc: "Besides anime and manga, you have access to the opening and ending music of every season of any anime you want.", f2_link: "Start Tracking &rarr;",
+        f3_title: "Anime", f3_desc: "I don't like explaining anime unnecessarily; tap on the anime above to go see for yourself.", f3_link: "Customize Now &rarr;",
+        s1_tag: "Featured", s1_title: "Top Rated of 2026", s1_desc: "Explore the most critically acclaimed anime series of the year, hand-picked by our community.", s1_btn: "View List",
+        s2_tag: "Update", s2_title: "Winter Season is Here", s2_desc: "Check out the newest releases and simulcasts added to the library this week.", s2_btn: "Explore New",
+        s3_tag: "System", s3_title: "Optimized for Mobile", s3_desc: "The entire platform is redesigned to be flawless on your phone, tablet, and desktop.", s3_btn: "Manga",
+        footer_copy: "&copy; 2026 AnimeVerse. All rights reserved.", footer_terms: "Terms", footer_privacy: "Privacy", footer_contact: "Contact",
+        set_language: "Language", set_theme: "Color Theme", set_accent: "Accent Color", set_reset: "Reset All"
+      },
+      fa: {
+        logo: "انیمه <span>ورس</span>", nav_home: "خانه", nav_rules: "قوانین", nav_about: "درباره", nav_settings: "تنظیمات",
+        hero_badge: "نسخه ۲.۰", hero_title: "به دنیای انیمه ورس خوش آمدید",
+        hero_desc: "یک پلتفرم پرمیوم و فوق‌سریع برای مدیریت، کاوش و استریم مجموعه انیمه‌های شما.",
+        btn_start: "انیمه", btn_learn: "مانگا",
+        features_title: "هر آنچه نیاز دارید", features_desc: "با تمرکز بر عملکرد و زیبایی‌شناسی ساخته شده است.",
+        f1_title: "مانگا", f1_desc: "مانگاهای مختلف از هر انیمه با تمامی چپترها... وقتت رو نمی‌گیرم، برو خودت ببین.", f1_link: "کاوش کتابخانه &rarr;",
+        f2_title: "موزیک اوپنینگ و اندینگ", f2_desc: "شما به غیر از انیمه و مانگا، به موزیک‌های اوپنینگ و اندینگ هر فصل از هر انیمه‌ای که می‌خواهید دسترسی دارید.", f2_link: "شروع پیگیری &rarr;",
+        f3_title: "انیمه", f3_desc: "انیمه رو من دوست ندارم الکی توضیح بدم، روی انیمه بالا ضربه بزن تا خودت بری ببینی.", f3_link: "شخصی‌سازی کنید &rarr;",
+        s1_tag: "ویژه", s1_title: "بهترین‌های 2026", s1_desc: "تحسین‌شده‌ترین سریال‌های انیمه سال را که توسط جامعه ما انتخاب شده‌اند، کاوش کنید.", s1_btn: "مشاهده لیست",
+        s2_tag: "به‌روزرسانی", s2_title: "فصل زمستان رسید", s2_desc: "جدیدترین انتشارها و پخش‌های همزمان اضافه شده به کتابخانه در این هفته را بررسی کنید.", s2_btn: "کاوش جدید",
+        s3_tag: "سیستم", s3_title: "بهینه‌سازی برای موبایل", s3_desc: "کل پلتفرم بازطراحی شده است تا روی گوشی، تبلت و دسکتاپ شما بی‌نقص باشد.", s3_btn: "بیشتر بدانید",
+        footer_copy: "&copy; 2026 انیمه‌ ورس. تمامی حقوق محفوظ است.", footer_terms: "شرایط", footer_privacy: "حریم خصوصی", footer_contact: "تماس",
+        set_language: "زبان", set_theme: "تم رنگی", set_accent: "رنگ تاکید", set_reset: "بازنشانی همه"
+      },
+      zh: {
+        logo: "动漫<span>宇宙</span>", nav_home: "首页", nav_library: "库", nav_about: "关于", nav_settings: "设置", nav_rules: "规则",
+        hero_badge: "V2.0 现已上线", hero_title: "发现你的下一部最爱动漫",
+        hero_desc: "一个高级、极速的平台，旨在以世界级的设计管理、探索和流式传输您的动漫收藏。",
+        btn_start: "动漫", btn_learn: "漫画",
+        features_title: "你需要的一切", features_desc: "兼顾性能和美观。",
+        f1_title: "漫画", f1_desc: "来自每部动漫的不同漫画及其所有章节... 我不会浪费你的时间，自己去看看吧。", f1_link: "探索库 &rarr;",
+        f2_title: "片头曲和片尾曲音乐", f2_desc: "除了动漫和漫画之外，您还可以访问您想要的任何动漫每一季的片头曲和片尾曲。", f2_link: "开始跟踪 &rarr;",
+        f3_title: " 动漫", f3_desc: "我不喜欢无谓地解释动漫；点击上方的动漫，自己去看看吧。", f3_link: "立即定制 &rarr;",
+        s1_tag: "精选", s1_title: "2026年最高评分", s1_desc: "探索今年最受好评的动漫系列，由我们的社区精心挑选。", s1_btn: "查看列表",
+        s2_tag: "更新", s2_title: "冬季新番来袭", s2_desc: "查看本周添加到库中的最新发布和同步播出。", s2_btn: "探索新番",
+        s3_tag: "系统", s3_title: "针对移动端优化", s3_desc: "整个平台经过重新设计，在您的手机、平板和台式机上完美无瑕。", s3_btn: "了解更多",
+        footer_copy: "&copy; 2026 动漫宇宙。保留所有权利。", footer_terms: "条款", footer_privacy: "隐私", footer_contact: "联系",
+        set_language: "语言", set_theme: "颜色主题", set_accent: "强调色", set_reset: "重置所有"
+      },
+      ja: {
+        logo: "アニメ<span>バース</span>", nav_home: "ホーム", nav_library: "ライブラリ", nav_about: "概要", nav_settings: "設定", nav_rules: "ルール",
+        hero_badge: "V2.0 がリリースされました", hero_title: "次に好きになるアニメを見つけよう",
+        hero_desc: "世界クラスのデザインでアニメコレクションを管理、探索、ストリーミングするためのプレミアムで超高速なプラットフォーム。",
+        btn_start: "アニメ", btn_learn: "マンガ",
+        features_title: "必要なものすべて", features_desc: "パフォーマンスと美しさを考慮して構築されています。",
+        f1_title: "漫画", f1_desc: "あらゆるアニメのさまざまな漫画と全チャプター... 時間を無駄にしないで、自分で見てみてください。", f1_link: "ライブラリを探索 &rarr;",
+        f2_title: "オープニング・エンディング音楽", f2_desc: "アニメと漫画に加えて、お好みのアニメの各シーズンのオープニングとエンディング音楽にもアクセスできます。", f2_link: "追跡を開始 &rarr;",
+        f3_title: "アニメ", f3_desc: "アニメを無駄に説明するのは好きではないので、上のアニメをタップして自分で見に行ってください。", f3_link: "今すぐカスタマイズ &rarr;",
+        s1_tag: "注目", s1_title: "2026年の最高評価", s1_desc: "コミュニティによって厳選された、今年最も高く評価されたアニメシリーズを探索してください。", s1_btn: "リストを見る",
+        s2_tag: "更新", s2_title: "冬シーズンがやってきました", s2_desc: "今週ライブラリに追加された最新のリリースと同時配信をチェックしてください。", s2_btn: "新着を探索",
+        s3_tag: "システム", s3_title: "モバイル向けに最適化", s3_desc: "プラットフォーム全体が、スマートフォン、タブレット、デスクトップで完璧に動作するように再設計されました。", s3_btn: "詳細",
+        footer_copy: "&copy; 2026 アニメバース。無断複写・転載を禁じます。", footer_terms: "利用規約", footer_privacy: "プライバシー", footer_contact: "お問い合わせ",
+        set_language: "言語", set_theme: "カラーテーマ", set_accent: "アクセントカラー", set_reset: "すべてリセット"
+      }
+    };
+
+    // 2. STATE & DOM
+    const defaultState = { lang: 'en', theme: 'default', accent: '#6366f1' };
+    let appState = { ...defaultState };
+
+    const DOM = {
+      html: document.documentElement,
+      body: document.body,
+      openSettingsBtn: document.getElementById('openSettingsBtn'),
+      closeSettingsBtn: document.getElementById('closeSettingsBtn'),
+      settingsOverlay: document.getElementById('settingsOverlay'),
+      settingsPanel: document.getElementById('settingsPanel'),
+      languageSelect: document.getElementById('languageSelect'),
+      themeOptions: document.querySelectorAll('.theme-option'),
+      colorSwatches: document.querySelectorAll('.color-swatch'),
+      resetBtn: document.getElementById('resetBtn'),
+      sliderTrack: document.getElementById('heroSlider'),
+      sliderControls: document.getElementById('sliderControls'),
+      translatableElements: document.querySelectorAll('[data-i18n]')
+    };
+
+    // 3. CORE FUNCTIONS
+    function initApp() {
+      const saved = localStorage.getItem('animeverse_state');
+      if (saved) {
+        try { appState = { ...defaultState, ...JSON.parse(saved) }; } catch (e) { }
+      }
+      applyLanguage(appState.lang);
+      applyTheme(appState.theme);
+      applyAccent(appState.accent);
+      updateUI();
+      initSlider();
+    }
+
+    function saveState() {
+      localStorage.setItem('animeverse_state', JSON.stringify(appState));
+    }
+
+    function updateUI() {
+      DOM.languageSelect.value = appState.lang;
+      DOM.themeOptions.forEach(opt => opt.classList.toggle('active', opt.dataset.themeVal === appState.theme));
+      DOM.colorSwatches.forEach(sw => sw.classList.toggle('active', sw.dataset.color === appState.accent));
+    }
+
+    // 4. LANGUAGE
+    function applyLanguage(lang) {
+      appState.lang = lang;
+      saveState();
+      const dict = locales[lang] || locales.en;
+
+      DOM.html.setAttribute('dir', (lang === 'fa' || lang === 'ar') ? 'rtl' : 'ltr');
+      DOM.html.setAttribute('lang', lang);
+
+      DOM.translatableElements.forEach(el => {
+        const key = el.dataset.i18n;
+        if (dict[key]) el.innerHTML = dict[key];
+      });
+    }
+
+    // 5. THEME
+    function applyTheme(themeName) {
+      appState.theme = themeName;
+      saveState();
+      DOM.html.removeAttribute('data-theme');
+      if (themeName !== 'default') DOM.html.setAttribute('data-theme', themeName);
+      updateUI();
+    }
+
+    // 6. ACCENT COLOR
+    function applyAccent(hex) {
+      appState.accent = hex;
+      saveState();
+
+      const r = parseInt(hex.slice(1, 3), 16);
+      const g = parseInt(hex.slice(3, 5), 16);
+      const b = parseInt(hex.slice(5, 7), 16);
+
+      DOM.html.style.setProperty('--accent', hex);
+      DOM.html.style.setProperty('--accent-hover', adjustBrightness(hex, 20));
+      DOM.html.style.setProperty('--accent-transparent', `rgba(${r}, ${g}, ${b}, 0.15)`);
+      DOM.html.style.setProperty('--glow-color', `rgba(${r}, ${g}, ${b}, 0.2)`);
+      updateUI();
+    }
+
+    function adjustBrightness(hex, percent) {
+      let r = parseInt(hex.slice(1, 3), 16);
+      let g = parseInt(hex.slice(3, 5), 16);
+      let b = parseInt(hex.slice(5, 7), 16);
+      r = Math.min(255, Math.max(0, r + (percent / 100) * 255));
+      g = Math.min(255, Math.max(0, g + (percent / 100) * 255));
+      b = Math.min(255, Math.max(0, b + (percent / 100) * 255));
+      const toHex = (n) => Math.round(n).toString(16).padStart(2, '0');
+      return `#${toHex(r)}${toHex(g)}${toHex(b)}`;
+    }
+
+    // 7. SETTINGS PANEL
+    function toggleSettings(open) {
+      DOM.settingsOverlay.classList.toggle('active', open);
+      DOM.settingsPanel.classList.toggle('active', open);
+      DOM.body.style.overflow = open ? 'hidden' : '';
+    }
+
+    // 8. SLIDER
+    let sliderInterval, currentSlide = 0;
+    const totalSlides = document.querySelectorAll('.slide').length;
+
+    function initSlider() {
+      for (let i = 0; i < totalSlides; i++) {
+        const dot = document.createElement('div');
+        dot.className = `slider-dot ${i === 0 ? 'active' : ''}`;
+        dot.addEventListener('click', () => goToSlide(i));
+        DOM.sliderControls.appendChild(dot);
+      }
+      startAutoPlay();
+    }
+
+    function goToSlide(index) {
+      currentSlide = index;
+      const isRtl = DOM.html.getAttribute('dir') === 'rtl';
+      const translate = isRtl ? currentSlide * 100 : -(currentSlide * 100);
+      DOM.sliderTrack.style.transform = `translate3d(${translate}%, 0, 0)`;
+
+      const dots = DOM.sliderControls.querySelectorAll('.slider-dot');
+      dots.forEach((d, i) => d.classList.toggle('active', i === currentSlide));
+      resetAutoPlay();
+    }
+
+    function nextSlide() {
+      currentSlide = (currentSlide + 1) % totalSlides;
+      goToSlide(currentSlide);
+    }
+
+    function startAutoPlay() { sliderInterval = setInterval(nextSlide, 5000); }
+    function resetAutoPlay() { clearInterval(sliderInterval); startAutoPlay(); }
+
+    // 9. EVENTS
+    DOM.openSettingsBtn.addEventListener('click', () => toggleSettings(true));
+    DOM.closeSettingsBtn.addEventListener('click', () => toggleSettings(false));
+    DOM.settingsOverlay.addEventListener('click', () => toggleSettings(false));
+
+    DOM.languageSelect.addEventListener('change', (e) => {
+      applyLanguage(e.target.value);
+      setTimeout(() => goToSlide(currentSlide), 50);
+    });
+
+    DOM.themeOptions.forEach(opt => {
+      opt.addEventListener('click', () => applyTheme(opt.dataset.themeVal));
+    });
+
+    DOM.colorSwatches.forEach(sw => {
+      sw.addEventListener('click', () => applyAccent(sw.dataset.color));
+    });
+
+    DOM.resetBtn.addEventListener('click', () => {
+      const msg = appState.lang === 'fa' ? 'همه تنظیمات بازنشانی شوند؟' : 'Reset all settings?';
+      if (confirm(msg)) {
+        appState = { ...defaultState };
+        saveState();
+        applyLanguage(appState.lang);
+        applyTheme(appState.theme);
+        applyAccent(appState.accent);
+        goToSlide(0);
+      }
+    });
+
+    // 10. BOOTSTRAP
+    document.addEventListener('DOMContentLoaded', initApp);
+
+    // =========================================
+    // قابلیت کشیدن اسلایدر با موس و لمس (Swipe) - هماهنگ با کدهای قبلی
+    // =========================================
+    const sliderWrapper = document.querySelector('.slider-wrapper');
+
+    if (sliderWrapper) {
+      let isDragging = false;
+      let startPos = 0;
+      let currentTranslate = 0;
+      let prevTranslate = 0;
+      let isDraggingSlider = false;
+
+      const getPositionX = (event) => {
+        return event.type.includes('mouse') ? event.clientX : event.touches[0].clientX;
+      };
+
+      const dragStart = (e) => {
+        isDragging = true;
+        startPos = getPositionX(e);
+        // محاسبه موقعیت فعلی اسلایدر بر اساس ایندکس فعلی (که در goToSlide تعریف شده)
+        const isRtl = DOM.html.getAttribute('dir') === 'rtl';
+        const wrapperWidth = sliderWrapper.offsetWidth;
+        // پیدا کردن موقعیت فعلی بر اساس currentSlide
+        prevTranslate = isRtl ? currentSlide * wrapperWidth : -(currentSlide * wrapperWidth);
+
+        DOM.sliderTrack.style.transition = 'none';
+        sliderWrapper.style.cursor = 'grabbing';
+        clearInterval(sliderInterval); // توقف اسلاید خودکار
+      };
+
+      const dragAction = (e) => {
+        if (isDragging) {
+          const currentPosition = getPositionX(e);
+          currentTranslate = prevTranslate + currentPosition - startPos;
+          DOM.sliderTrack.style.transform = `translate3d(${currentTranslate}px, 0, 0)`;
+        }
+      };
+
+      const dragEnd = () => {
+        if (!isDragging) return;
+        isDragging = false;
+        sliderWrapper.style.cursor = 'grab';
+
+        const movedBy = currentTranslate - prevTranslate;
+        const isRtl = DOM.html.getAttribute('dir') === 'rtl';
+
+        // تشخیص جهت کشیدن بر اساس RTL یا LTR
+        if (!isRtl) {
+          if (movedBy < -100 && currentSlide < totalSlides - 1) currentSlide += 1;
+          if (movedBy > 100 && currentSlide > 0) currentSlide -= 1;
+        } else {
+          if (movedBy > 100 && currentSlide < totalSlides - 1) currentSlide += 1;
+          if (movedBy < -100 && currentSlide > 0) currentSlide -= 1;
+        }
+
+        // برگردوندن انیمیشن و رفتن به اسلاید جدید
+        DOM.sliderTrack.style.transition = 'transform 0.5s cubic-bezier(0.16, 1, 0.3, 1)';
+        goToSlide(currentSlide);
+      };
+
+      // رویدادهای موس
+      sliderWrapper.addEventListener('mousedown', dragStart);
+      sliderWrapper.addEventListener('mousemove', dragAction);
+      sliderWrapper.addEventListener('mouseup', dragEnd);
+      sliderWrapper.addEventListener('mouseleave', dragEnd);
+
+      // رویدادهای لمس (موبایل)
+      sliderWrapper.addEventListener('touchstart', dragStart, { passive: true });
+      sliderWrapper.addEventListener('touchmove', dragAction, { passive: true });
+      sliderWrapper.addEventListener('touchend', dragEnd);
+    }
+
+  </script>
+</body>
+
+</html>

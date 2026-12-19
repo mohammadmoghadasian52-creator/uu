@@ -1,0 +1,821 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="AnimeVerse About Us">
+  <link rel="icon" type="image/png" href="favicon.png">
+  <link rel="apple-touch-icon" href="favicon.png">
+  <link rel="icon" sizes="192x192" href="favicon.png">
+  <title>AnimeVerse | About Us</title>
+
+  <script>
+    (function () {
+      // این کد قبل از رندر شدن صفحه اجرا میشه تا پرش نداشته باشیم
+      const saved = localStorage.getItem('animeverse_state');
+      if (saved) {
+        try {
+          const parsed = JSON.parse(saved);
+
+          // 1. اعمال زبان و جهت (RTL/LTR)
+          if (parsed.lang) {
+            document.documentElement.setAttribute('lang', parsed.lang);
+            if (parsed.lang === 'fa' || parsed.lang === 'ar') {
+              document.documentElement.setAttribute('dir', 'rtl');
+            } else {
+              document.documentElement.setAttribute('dir', 'ltr');
+            }
+          }
+
+          // 2. اعمال تم
+          if (parsed.theme && parsed.theme !== 'default') {
+            document.documentElement.setAttribute('data-theme', parsed.theme);
+          }
+
+          // 3. اعمال رنگ اصلی
+          if (parsed.accent) {
+            const r = parseInt(parsed.accent.slice(1, 3), 16);
+            const g = parseInt(parsed.accent.slice(3, 5), 16);
+            const b = parseInt(parsed.accent.slice(5, 7), 16);
+            const root = document.documentElement;
+            root.style.setProperty('--accent', parsed.accent);
+            root.style.setProperty('--accent-transparent', `rgba(${r}, ${g}, ${b}, 0.15)`);
+            root.style.setProperty('--glow-color', `rgba(${r}, ${g}, ${b}, 0.2)`);
+          }
+        } catch (e) { }
+      }
+    })();
+  </script>
+
+  <style>
+    /* =========================================
+       1. VARIABLES & THEME SYSTEM
+       ========================================= */
+    :root {
+      --bg-base: #050507;
+      --bg-surface: #0d0d12;
+      --bg-surface-hover: #15151c;
+      --bg-elevated: #1a1a24;
+      --text-primary: #ffffff;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+      --border-color: #272732;
+      --border-highlight: #3f3f52;
+      --accent: #6366f1;
+      --accent-hover: #818cf8;
+      --accent-transparent: rgba(99, 102, 241, 0.15);
+      --glow-color: rgba(99, 102, 241, 0.2);
+      --font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-fa: 'Vazirmatn', 'Tahoma', sans-serif;
+      --radius-sm: 8px;
+      --radius-md: 16px;
+      --radius-lg: 24px;
+      --radius-full: 9999px;
+      --transition-fast: 0.15s ease;
+      --transition-normal: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      --transition-slow: 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    /* تم‌های رنگی */
+    [data-theme="light"] {
+      --bg-base: #f8fafc;
+      --bg-surface: #ffffff;
+      --bg-surface-hover: #f1f5f9;
+      --bg-elevated: #e2e8f0;
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #94a3b8;
+      --border-color: #e2e8f0;
+      --border-highlight: #cbd5e1;
+      --glow-color: rgba(99, 102, 241, 0.08);
+    }
+
+    [data-theme="midnight"] {
+      --bg-base: #020617;
+      --bg-surface: #0f172a;
+      --bg-surface-hover: #1e293b;
+      --accent: #38bdf8;
+      --glow-color: rgba(56, 189, 248, 0.2);
+      --accent-transparent: rgba(56, 189, 248, 0.15);
+    }
+
+    [data-theme="forest"] {
+      --bg-base: #022c22;
+      --bg-surface: #064e3b;
+      --bg-surface-hover: #065f46;
+      --accent: #10b981;
+      --glow-color: rgba(16, 185, 129, 0.2);
+      --accent-transparent: rgba(16, 185, 129, 0.15);
+    }
+
+    [data-theme="crimson"] {
+      --bg-base: #1a0505;
+      --bg-surface: #2a0a0a;
+      --bg-surface-hover: #3a0f0f;
+      --accent: #ef4444;
+      --glow-color: rgba(239, 68, 68, 0.2);
+      --accent-transparent: rgba(239, 68, 68, 0.15);
+    }
+
+    /* =========================================
+       2. RESET & BASE STYLES
+       ========================================= */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+      font-family: var(--font-family);
+      background-color: var(--bg-base);
+      color: var(--text-primary);
+      line-height: 1.6;
+      min-height: 100vh;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      transition: background-color var(--transition-normal), color var(--transition-normal);
+    }
+
+    body[dir="rtl"] {
+      font-family: var(--font-fa);
+    }
+
+    a {
+      text-decoration: none;
+      color: inherit;
+    }
+
+    button {
+      font-family: inherit;
+      border: none;
+      background: none;
+      cursor: pointer;
+    }
+
+    ul {
+      list-style: none;
+    }
+
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+
+    ::-webkit-scrollbar-track {
+      background: var(--bg-base);
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: var(--border-highlight);
+      border-radius: var(--radius-full);
+      border: 2px solid var(--bg-base);
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+      background: var(--accent);
+    }
+
+    /* =========================================
+       3. BACKGROUND (OPTIMIZED)
+       ========================================= */
+    .bg-container {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      z-index: -1;
+      pointer-events: none;
+      background: radial-gradient(circle at 15% 50%, var(--glow-color) 0%, transparent 50%),
+        radial-gradient(circle at 85% 30%, var(--glow-color) 0%, transparent 50%);
+      transition: background var(--transition-slow);
+    }
+
+    /* =========================================
+       4. HEADER
+       ========================================= */
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background-color: var(--bg-base);
+      border-bottom: 1px solid var(--border-color);
+      transition: background-color var(--transition-normal), border-color var(--transition-normal);
+    }
+
+    .header-content {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 0 24px;
+      height: 72px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .logo {
+      font-size: 1.5rem;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .logo-icon {
+      width: 32px;
+      height: 32px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-hover));
+      border-radius: var(--radius-sm);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-size: 1.2rem;
+    }
+
+    .logo-text span {
+      color: var(--accent);
+      transition: color var(--transition-normal);
+    }
+
+    .nav-menu {
+      display: flex;
+      gap: 32px;
+      align-items: center;
+    }
+
+    .nav-link {
+      font-size: 0.95rem;
+      font-weight: 500;
+      color: var(--text-secondary);
+      position: relative;
+      transition: color var(--transition-fast);
+      padding: 8px 0;
+    }
+
+    .nav-link:hover {
+      color: var(--text-primary);
+    }
+
+    .nav-link::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 0%;
+      height: 2px;
+      background: var(--accent);
+      transition: width var(--transition-normal);
+      border-radius: var(--radius-full);
+    }
+
+    .nav-link:hover::after,
+    .nav-link.active::after {
+      width: 100%;
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .back-home-btn {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 20px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-full);
+      color: var(--text-primary);
+      font-size: 0.9rem;
+      font-weight: 500;
+      transition: all var(--transition-normal);
+    }
+
+    .back-home-btn:hover {
+      border-color: var(--accent);
+      background: var(--accent-transparent);
+      color: var(--accent);
+    }
+
+    .back-home-btn svg {
+      width: 18px;
+      height: 18px;
+      transition: transform var(--transition-fast);
+    }
+
+    .back-home-btn:hover svg {
+      transform: translateX(-4px);
+    }
+
+    body[dir="rtl"] .back-home-btn:hover svg {
+      transform: translateX(4px) rotate(180deg);
+    }
+
+    body[dir="rtl"] .back-home-btn svg {
+      transform: rotate(180deg);
+    }
+
+    /* =========================================
+       5. ABOUT CONTENT SECTION
+       ========================================= */
+    .main-container {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 60px 24px;
+    }
+
+    .page-header {
+      text-align: center;
+      margin-bottom: 48px;
+      animation: fadeUp 0.6s var(--transition-slow) both;
+    }
+
+    .page-title {
+      font-size: clamp(2rem, 5vw, 3rem);
+      font-weight: 800;
+      letter-spacing: -1px;
+      margin-bottom: 16px;
+      background: linear-gradient(180deg, var(--text-primary) 0%, var(--text-secondary) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .page-desc {
+      color: var(--text-secondary);
+      font-size: 1.1rem;
+      max-width: 600px;
+      margin: 0 auto 24px;
+    }
+
+    /* دکمه پخش صدا */
+    .speak-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 12px 28px;
+      background: var(--accent);
+      color: white;
+      border-radius: var(--radius-full);
+      font-size: 1rem;
+      font-weight: 600;
+      transition: all var(--transition-normal);
+      cursor: pointer;
+      border: none;
+      box-shadow: 0 4px 14px 0 var(--accent-transparent);
+    }
+
+    .speak-btn:hover {
+      background: var(--accent-hover);
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px 0 var(--accent-transparent);
+    }
+
+    .speak-btn.playing {
+      background: #ef4444;
+      box-shadow: 0 4px 14px 0 rgba(239, 68, 68, 0.4);
+    }
+
+    .speak-btn svg {
+      width: 20px;
+      height: 20px;
+    }
+
+    .speak-btn.playing svg {
+      animation: pulse 1.5s infinite;
+    }
+
+    @keyframes pulse {
+      0% {
+        transform: scale(1);
+      }
+
+      50% {
+        transform: scale(1.1);
+      }
+
+      100% {
+        transform: scale(1);
+      }
+    }
+
+    /* کارت‌های درباره ما */
+    .about-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      padding: 40px;
+      margin-bottom: 24px;
+      transition: transform var(--transition-normal), border-color var(--transition-normal);
+      animation: fadeUp 0.6s var(--transition-slow) both;
+    }
+
+    .about-card:hover {
+      border-color: var(--border-highlight);
+      transform: translateY(-2px);
+    }
+
+    .about-card h2 {
+      font-size: 1.5rem;
+      font-weight: 700;
+      margin-bottom: 20px;
+      color: var(--accent);
+    }
+
+    .about-card p {
+      color: var(--text-secondary);
+      font-size: 1rem;
+      line-height: 1.8;
+      margin-bottom: 16px;
+    }
+
+    .about-card p:last-child {
+      margin-bottom: 0;
+    }
+
+    .about-card ul {
+      list-style: disc;
+      padding-left: 24px;
+      color: var(--text-secondary);
+      line-height: 1.8;
+    }
+
+    body[dir="rtl"] .about-card ul {
+      padding-left: 0;
+      padding-right: 24px;
+    }
+
+    /* =========================================
+       6. ANIMATIONS & RESPONSIVE
+       ========================================= */
+    @keyframes fadeUp {
+      from {
+        opacity: 0;
+        transform: translateY(24px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .delay-1 {
+      animation-delay: 0.1s;
+    }
+
+    .delay-2 {
+      animation-delay: 0.2s;
+    }
+
+    @media (max-width: 768px) {
+      .nav-menu {
+        display: none;
+      }
+
+      .back-home-btn span {
+        display: none;
+      }
+
+      .back-home-btn {
+        padding: 10px;
+        border-radius: 50%;
+      }
+
+      .about-card {
+        padding: 24px;
+      }
+
+      .page-title {
+        font-size: 2rem;
+      }
+    }
+
+    /* =========================================
+   لوگوی متحرک رنگی (Animated Logo)
+   ========================================= */
+    .logo-icon {
+      background-size: 300% 300% !important;
+      animation: logoGradient 2s ease infinite !important;
+      color: #fff !important;
+      box-shadow: 0 0 20px rgba(99, 102, 241, 0.5);
+      transition: box-shadow 0.3s ease;
+    }
+
+    .logo-icon:hover {
+      box-shadow: 0 0 35px rgba(99, 102, 241, 0.9), 0 0 15px rgba(236, 72, 153, 0.6);
+    }
+
+    @keyframes logoGradient {
+      0% {
+        background-image: linear-gradient(135deg, #6366f1, #ec4899, #f59e0b, #10b981);
+        background-position: 0% 50%;
+      }
+
+      25% {
+        background-image: linear-gradient(135deg, #ec4899, #f59e0b, #10b981, #3b82f6);
+        background-position: 100% 50%;
+      }
+
+      50% {
+        background-image: linear-gradient(135deg, #f59e0b, #10b981, #3b82f6, #6366f1);
+        background-position: 0% 50%;
+      }
+
+      75% {
+        background-image: linear-gradient(135deg, #10b981, #3b82f6, #6366f1, #ec4899);
+        background-position: 100% 50%;
+      }
+
+      100% {
+        background-image: linear-gradient(135deg, #6366f1, #ec4899, #f59e0b, #10b981);
+        background-position: 0% 50%;
+      }
+    }
+
+    /* اگه خواستی رنگ حرف A هم موقع هاور تغییر کنه */
+    .logo:hover .logo-icon {
+      transform: scale(1.1) rotate(-5deg);
+      transition: transform 0.3s ease;
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="bg-container"></div>
+
+  <!-- Header -->
+  <header class="site-header">
+    <div class="header-content">
+      <a href="index.html" class="logo">
+        <div class="logo-icon">A</div>
+        <div class="logo-text" data-i18n="logo">Anime<span>Verse</span></div>
+      </a>
+
+      <div class="header-actions">
+        <a href="index.html" class="back-home-btn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+            stroke-linejoin="round">
+            <line x1="19" y1="12" x2="5" y2="12"></line>
+            <polyline points="12 19 5 12 12 5"></polyline>
+          </svg>
+          <span data-i18n="btn_back">Back to Home</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="main-container">
+
+    <div class="page-header">
+      <h1 class="page-title" data-i18n="about_title">About Us</h1>
+      <p class="page-desc" data-i18n="about_desc">Learn more about our mission, vision, and the team behind the
+        platform.</p>
+
+      <!-- دکمه خواندن با صدا -->
+      <button class="speak-btn" id="speakBtn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+          stroke-linejoin="round">
+          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+          <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+          <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+        </svg>
+        <span id="speakText" data-i18n="btn_listen">Listen to Text</span>
+      </button>
+    </div>
+
+    <!-- محتوای درباره ما -->
+    <div id="aboutText">
+      <div class="about-card delay-1">
+        <h2 data-i18n="about_mission_title">Our Mission</h2>
+        <p data-i18n="about_mission_desc">AnimeVerse was built with a simple yet powerful goal: to create the ultimate
+          destination for anime fans to track, discover, and manage their favorite series in a beautiful and
+          lightning-fast environment.</p>
+        <p data-i18n="about_mission_desc2">We believe that finding and organizing your anime should not be a headache.
+          That's why we obsess over design, performance, and user experience.</p>
+      </div>
+
+      <div class="about-card delay-2">
+        <h2 data-i18n="about_features_title">Why Choose Us?</h2>
+        <ul>
+          <li data-i18n="about_feat1">Blazing fast performance and smooth animations.</li>
+          <li data-i18n="about_feat2">Support for multiple languages and RTL layouts.</li>
+          <li data-i18n="about_feat3">Customizable themes to match your personality.</li>
+          <li data-i18n="about_feat4">A clean, ad-free, and user-friendly interface.</li>
+        </ul>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- JavaScript -->
+  <script>
+    // 1. TRANSLATIONS
+    const locales = {
+      en: {
+        logo: "Anime<span>Verse</span>", nav_home: "Home", nav_library: "Library", nav_about: "About",
+        btn_back: "Back to Home", about_title: "About Us",
+        about_desc: "Learn more about our mission, vision, and the team behind the platform.",
+        btn_listen: "Listen to Text", btn_stop: "Stop Listening",
+        about_mission_title: "Our Mission",
+        about_mission_desc: "AnimeVerse was built with a simple yet powerful goal: to create the ultimate destination for anime fans to track, discover, and manage their favorite series in a beautiful and lightning-fast environment.",
+        about_mission_desc2: "We believe that finding and organizing your anime should not be a headache. That's why we obsess over design, performance, and user experience.",
+        about_features_title: "Why Choose Us?",
+        about_feat1: "Blazing fast performance and smooth animations.",
+        about_feat2: "Support for multiple languages and RTL layouts.",
+        about_feat3: "Customizable themes to match your personality.",
+        about_feat4: "A clean, ad-free, and user-friendly interface."
+      },
+      fa: {
+        logo: "انیمه <span>ورس</span>", nav_home: "خانه", nav_library: "کتابخانه", nav_about: "درباره",
+        btn_back: "بازگشت به خانه", about_title: "درباره ما",
+        about_desc: "درباره ماموریت، چشم‌انداز و تیم پشت این پلتفرم بیشتر بدانید.",
+        btn_listen: "شنیدن متن", btn_stop: "توقف پخش",
+        about_mission_title: "ماموریت ما",
+        about_mission_desc: "انیمه ورس با یک هدف ساده اما قدرتمند ساخته شد: ایجاد مقصد نهایی برای طرفداران انیمه تا سریال‌های مورد علاقه خود را در یک محیط زیبا و فوق‌سریع پیگیری، کشف و مدیریت کنند.",
+        about_mission_desc2: "ما معتقدیم که پیدا کردن و سازماندهی انیمه‌های شما نباید حوصلہ سربر باشد. به همین دلیل است که ما روی طراحی، عملکرد و تجربه کاربری تمرکز می‌کنیم.",
+        about_features_title: "چرا انیمه ورس؟",
+        about_feat1: "عملکرد فوق‌العاده سریع و انیمیشن‌های نرم.",
+        about_feat2: "پشتیبانی از چندین زبان و چیدمان راست‌چین (RTL).",
+        about_feat3: "تم‌های قابل شخصی‌سازی برای هماهنگی با شخصیت شما.",
+        about_feat4: "یک رابط کاربری تمیز، بدون تبلیغات و کاربرپسند."
+      },
+      zh: {
+        logo: "动漫<span>宇宙</span>", nav_home: "首页", nav_library: "库", nav_about: "关于",
+        btn_back: "返回首页", about_title: "关于我们",
+        about_desc: "进一步了解我们的使命、愿景以及平台背后的团队。",
+        btn_listen: "听取文本", btn_stop: "停止播放",
+        about_mission_title: "我们的使命",
+        about_mission_desc: "动漫宇宙的建立有一个简单而强大的目标：为动漫迷创造一个最终的归宿，在美丽而极速的环境中追踪、发现和管理他们最喜欢的系列。",
+        about_mission_desc2: "我们相信寻找和整理你的动漫不应该是一件令人头疼的事。这就是为什么我们如此执着于设计、性能和用户体验。",
+        about_features_title: "为什么选择我们？",
+        about_feat1: "极快的性能和平滑的动画。",
+        about_feat2: "支持多种语言和 RTL 布局。",
+        about_feat3: "可定制的主题以匹配您的个性。",
+        about_feat4: "干净、无广告且用户友好的界面。"
+      },
+      ja: {
+        logo: "アニメ<span>バース</span>", nav_home: "ホーム", nav_library: "ライブラリ", nav_about: "概要",
+        btn_back: "ホームに戻る", about_title: "私たちについて",
+        about_desc: "私たちの使命、ビジョン、そしてプラットフォームを支えるチームについて詳しく知る。",
+        btn_listen: "テキストを聞く", btn_stop: "停止",
+        about_mission_title: "私たちの使命",
+        about_mission_desc: "アニメバースは、シンプルかつ強力な目標を持って構築されました。アニメファンがお気に入りのシリーズを美しく超高速な環境で追跡、発見、管理するための究極の目的地を作ることです。",
+        about_mission_desc2: "アニメを見つけて整理することは頭痛の種であってはならないと信じています。だからこそ、私たちはデザイン、パフォーマンス、ユーザーエクスペリエンスにこだわります。",
+        about_features_title: "なぜ私たちを選ぶのか？",
+        about_feat1: "驚異的な速さのパフォーマンスとスムーズなアニメーション。",
+        about_feat2: "多言語およびRTLレイアウトのサポート。",
+        about_feat3: "あなたの個性に合わせてカスタマイズ可能なテーマ。",
+        about_feat4: "クリーンで広告なしのユーザーフレンドリーなインターフェース。"
+      }
+    };
+
+    // 2. STATE & DOM
+    let appState = { lang: 'en', theme: 'default', accent: '#6366f1' };
+
+    const DOM = {
+      html: document.documentElement,
+      translatableElements: document.querySelectorAll('[data-i18n]'),
+      speakBtn: document.getElementById('speakBtn'),
+      speakText: document.getElementById('speakText')
+    };
+
+    // 3. INIT APP (خواندن تنظیمات از صفحه اصلی)
+    function initApp() {
+      const saved = localStorage.getItem('animeverse_state');
+      if (saved) {
+        try {
+          const parsed = JSON.parse(saved);
+          appState.lang = parsed.lang || 'en';
+          appState.theme = parsed.theme || 'default';
+          appState.accent = parsed.accent || '#6366f1';
+
+          // اعمال تم
+          if (appState.theme !== 'default') {
+            DOM.html.setAttribute('data-theme', appState.theme);
+          }
+
+          // اعمال رنگ تاکید
+          const r = parseInt(appState.accent.slice(1, 3), 16);
+          const g = parseInt(appState.accent.slice(3, 5), 16);
+          const b = parseInt(appState.accent.slice(5, 7), 16);
+          DOM.html.style.setProperty('--accent', appState.accent);
+          DOM.html.style.setProperty('--accent-transparent', `rgba(${r}, ${g}, ${b}, 0.15)`);
+          DOM.html.style.setProperty('--glow-color', `rgba(${r}, ${g}, ${b}, 0.2)`);
+
+        } catch (e) { }
+      }
+      applyLanguage(appState.lang);
+    }
+
+    // 4. LANGUAGE
+    function applyLanguage(lang) {
+      appState.lang = lang;
+
+      // ذخیره زبان برای هماهنگی
+      let currentSettings = JSON.parse(localStorage.getItem('animeverse_state')) || {};
+      currentSettings.lang = lang;
+      localStorage.setItem('animeverse_state', JSON.stringify(currentSettings));
+
+      const dict = locales[lang] || locales.en;
+
+      DOM.html.setAttribute('dir', (lang === 'fa' || lang === 'ar') ? 'rtl' : 'ltr');
+      DOM.html.setAttribute('lang', lang);
+
+      DOM.translatableElements.forEach(el => {
+        const key = el.dataset.i18n;
+        if (dict[key]) el.innerHTML = dict[key];
+      });
+
+      if (window.speechSynthesis && window.speechSynthesis.speaking) {
+        stopSpeaking();
+      }
+    }
+
+    // 5. TEXT-TO-SPEECH LOGIC
+    let isSpeaking = false;
+
+    function getFullTextForSpeech() {
+      const dict = locales[appState.lang] || locales.en;
+      return `${dict.about_title}. ${dict.about_desc}. ${dict.about_mission_title}: ${dict.about_mission_desc} ${dict.about_mission_desc2}. ${dict.about_features_title}: ${dict.about_feat1} ${dict.about_feat2} ${dict.about_feat3} ${dict.about_feat4}`;
+    }
+
+    function toggleSpeech() {
+      if (!('speechSynthesis' in window)) {
+        alert('Sorry, your browser does not support Text-to-Speech.');
+        return;
+      }
+      if (isSpeaking) {
+        stopSpeaking();
+      } else {
+        startSpeaking();
+      }
+    }
+
+    function startSpeaking() {
+      const text = getFullTextForSpeech();
+      const utterance = new SpeechSynthesisUtterance(text);
+
+      if (appState.lang === 'fa') utterance.lang = 'fa-IR';
+      else if (appState.lang === 'zh') utterance.lang = 'zh-CN';
+      else if (appState.lang === 'ja') utterance.lang = 'ja-JP';
+      else utterance.lang = 'en-US';
+
+      utterance.rate = 0.95;
+      utterance.pitch = 1;
+
+      utterance.onstart = () => {
+        isSpeaking = true;
+        DOM.speakBtn.classList.add('playing');
+        DOM.speakText.setAttribute('data-i18n', 'btn_stop');
+        DOM.speakText.textContent = locales[appState.lang].btn_stop;
+      };
+
+      utterance.onend = () => {
+        stopSpeaking();
+      };
+
+      utterance.onerror = (e) => {
+        console.error('Speech synthesis error:', e);
+        stopSpeaking();
+      };
+
+      window.speechSynthesis.speak(utterance);
+    }
+
+    function stopSpeaking() {
+      window.speechSynthesis.cancel();
+      isSpeaking = false;
+      DOM.speakBtn.classList.remove('playing');
+      DOM.speakText.setAttribute('data-i18n', 'btn_listen');
+      DOM.speakText.textContent = locales[appState.lang].btn_listen;
+    }
+
+    // 6. EVENTS
+    DOM.speakBtn.addEventListener('click', toggleSpeech);
+
+    window.addEventListener('beforeunload', () => {
+      if (window.speechSynthesis) window.speechSynthesis.cancel();
+    });
+
+    // 7. BOOTSTRAP
+    document.addEventListener('DOMContentLoaded', initApp);
+  </script>
+</body>
+
+</html>
